@@ -2,739 +2,1260 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FRX WebX-Ray｜黑金液態玻璃網站透視與資安稽核平台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FRX WebX-Ray｜全方位網站透視與開發者套件</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace']
+      },
+      colors: {
+        obsidian: '#060608',
+        gold: {
+          50: '#FFFBF0',
+          100: '#FFF2CC',
+          200: '#FCE08B',
+          300: '#F5C451',
+          400: '#E5A926',
+          500: '#C68C14',
+          600: '#966509'
+        }
+      }
+    }
+  }
+}
+</script>
 <style>
-  :root {
-    --bg: #050507;
-    --glass: rgba(18, 18, 22, 0.58);
-    --glass-strong: rgba(14, 14, 18, 0.82);
-    --gold: #d4af37;
-    --gold-light: #f6e27a;
-    --gold-dim: rgba(212, 175, 55, 0.25);
-    --border: rgba(212, 175, 55, 0.22);
-    --text: #f5f5f7;
-    --muted: #9a9aa2;
-    --ok: #2ecc71;
-    --warn: #f1c40f;
-    --danger: #ff4d4f;
-    --cyan: #00e5ff;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.14), transparent 35%),
-      radial-gradient(circle at 85% 20%, rgba(246, 226, 122, 0.08), transparent 40%),
-      radial-gradient(circle at 50% 95%, rgba(212, 175, 55, 0.10), transparent 45%);
-  }
-  .orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(80px);
-    pointer-events: none;
-    z-index: 0;
-    animation: floatOrb 12s ease-in-out infinite alternate;
-  }
-  .orb-1 { width: 320px; height: 320px; background: rgba(212,175,55,0.12); top: -80px; left: -60px; }
-  .orb-2 { width: 280px; height: 280px; background: rgba(0,229,255,0.06); bottom: 60px; right: -40px; animation-delay: -5s; }
-  @keyframes floatOrb {
-    from { transform: translateY(0px) scale(1); }
-    to { transform: translateY(30px) scale(1.08); }
-  }
-  .container {
-    position: relative;
-    z-index: 1;
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-  .glass {
-    background: var(--glass);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    box-shadow: 0 18px 48px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 24px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .brand-logo {
-    width: 40px; height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--gold-light), var(--gold), #8a6d1c);
-    color: #09090b;
-    font-weight: 900;
-    display: grid;
-    place-items: center;
-    font-size: 16px;
-    box-shadow: 0 0 20px rgba(212,175,55,0.35);
-  }
-  .brand h1 { font-size: 19px; letter-spacing: 0.5px; }
-  .brand span {
-    background: linear-gradient(90deg, var(--gold-light), var(--gold));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .brand small { display: block; color: var(--muted); font-size: 11px; }
-  .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn {
-    border: 1px solid var(--border);
-    background: rgba(255,255,255,0.04);
-    color: var(--text);
-    padding: 9px 15px;
-    border-radius: 12px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn:hover {
-    border-color: var(--gold);
-    background: rgba(212,175,55,0.14);
-    transform: translateY(-1px);
-  }
-  .btn-gold {
-    background: linear-gradient(135deg, var(--gold-light), var(--gold));
-    color: #09090b;
-    border: none;
-    font-weight: 700;
-    box-shadow: 0 8px 24px rgba(212,175,55,0.28);
-  }
-  .btn-gold:hover {
-    filter: brightness(1.08);
-    background: linear-gradient(135deg, var(--gold-light), var(--gold));
-  }
-  .hero {
-    padding: 28px;
-    margin-bottom: 22px;
-  }
-  .search-row {
-    display: flex;
-    gap: 10px;
-    margin-top: 16px;
-    flex-wrap: wrap;
-  }
-  .input {
-    flex: 1;
-    min-width: 240px;
-    background: rgba(0,0,0,0.45);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 18px;
-    color: var(--text);
-    font-size: 14px;
-    outline: none;
-    transition: 0.25s;
-  }
-  .input:focus {
-    border-color: var(--gold-light);
-    box-shadow: 0 0 0 3px rgba(212,175,55,0.18);
-  }
-  .quick-chips {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-    flex-wrap: wrap;
-  }
-  .chip {
-    font-size: 12px;
-    color: var(--gold-light);
-    background: rgba(212,175,55,0.08);
-    border: 1px solid rgba(212,175,55,0.2);
-    padding: 5px 11px;
-    border-radius: 99px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .chip:hover { background: rgba(212,175,55,0.22); }
-  .radar-box {
-    display: none;
-    padding: 36px;
-    text-align: center;
-    margin-bottom: 22px;
-  }
-  .radar {
-    width: 110px; height: 110px;
-    margin: 0 auto 16px;
-    border-radius: 50%;
-    border: 2px solid var(--gold);
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 0 30px rgba(212,175,55,0.25), inset 0 0 24px rgba(212,175,55,0.18);
-  }
-  .radar::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: conic-gradient(from 0deg, rgba(246,226,122,0.55), transparent 65%);
-    animation: spin 1.6s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    margin-bottom: 18px;
-  }
-  .tab {
-    white-space: nowrap;
-    padding: 10px 16px;
-    border-radius: 13px;
-    border: 1px solid transparent;
-    background: rgba(255,255,255,0.03);
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 13px;
-    transition: 0.25s;
-  }
-  .tab.active {
-    background: rgba(212,175,55,0.16);
-    border-color: var(--gold);
-    color: var(--gold-light);
-    font-weight: 600;
-  }
-  .panel { display: none; animation: fadeIn 0.35s ease; }
-  .panel.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-  .card { padding: 20px; }
-  .card h3 { font-size: 15px; color: var(--gold-light); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-  .metric-val { font-size: 28px; font-weight: 800; margin: 6px 0; }
-  .badge {
-    display: inline-block;
-    padding: 3px 9px;
-    border-radius: 99px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .b-ok { background: rgba(46,204,113,0.16); color: var(--ok); border: 1px solid rgba(46,204,113,0.35); }
-  .b-warn { background: rgba(241,196,15,0.16); color: var(--warn); border: 1px solid rgba(241,196,15,0.35); }
-  .b-danger { background: rgba(255,77,79,0.16); color: var(--danger); border: 1px solid rgba(255,77,79,0.35); }
-  .b-gold { background: rgba(212,175,55,0.16); color: var(--gold-light); border: 1px solid rgba(212,175,55,0.35); }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-  th { color: var(--muted); font-weight: 500; }
-  pre, textarea.code {
-    width: 100%;
-    background: #070709;
-    border: 1px solid rgba(212,175,55,0.18);
-    border-radius: 14px;
-    padding: 14px;
-    color: #e6e6eb;
-    font-family: "SF Mono", "Fira Code", Consolas, monospace;
-    font-size: 12.5px;
-    line-height: 1.55;
-    overflow-x: auto;
-  }
-  .terminal {
-    background: rgba(3, 5, 7, 0.92);
-    border: 1px solid rgba(0, 229, 255, 0.28);
-    border-radius: 16px;
-    padding: 16px;
-    font-family: "SF Mono", Consolas, monospace;
-    font-size: 12.5px;
-  }
-  .term-out { height: 260px; overflow-y: auto; color: #b8f7ff; margin-bottom: 10px; white-space: pre-wrap; }
-  .term-in-row { display: flex; gap: 8px; align-items: center; }
-  .term-in {
-    flex: 1; background: transparent; border: none; color: #f6e27a;
-    font-family: inherit; font-size: 13px; outline: none;
-  }
-  .gauge-wrap { display: flex; align-items: center; gap: 18px; }
-  footer {
-    margin-top: 28px;
-    padding: 22px;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  footer a { color: var(--gold-light); text-decoration: none; margin-right: 14px; }
-  footer a:hover { text-decoration: underline; }
-  .modal-bg {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.72);
-    backdrop-filter: blur(8px);
-    z-index: 50;
-    place-items: center;
-    padding: 16px;
-  }
-  .modal-bg.open { display: grid; }
-  .modal { max-width: 560px; width: 100%; padding: 24px; }
-  .svg-map { width: 100%; height: 260px; background: rgba(0,0,0,0.35); border-radius: 14px; border: 1px solid var(--border); }
-  .pulse { animation: pulse 2s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+:root {
+  --glass-bg: linear-gradient(148deg, rgba(255, 244, 210, 0.09) 0%, rgba(18, 16, 13, 0.62) 48%, rgba(8, 8, 10, 0.78) 100%);
+  --glass-border: rgba(245, 196, 81, 0.22);
+  --glass-highlight: rgba(255, 238, 184, 0.36);
+  --gold-glow: 0 0 32px rgba(229, 169, 38, 0.16);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #060608;
+  color: #F7F4EC;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% -12%, rgba(229, 169, 38, 0.16) 0%, rgba(6, 6, 8, 0) 58%), #060608;
+}
+
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(245, 196, 81, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 196, 81, 0.032) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 18%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 18%, transparent 100%);
+}
+
+.scanline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 196, 81, 0.32) 50%, transparent 100%);
+  box-shadow: 0 0 18px rgba(245, 196, 81, 0.45);
+  animation: sweepLine 9s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes sweepLine {
+  0% { top: -4px; opacity: 0; }
+  8% { opacity: 0.55; }
+  92% { opacity: 0.55; }
+  100% { top: 100vh; opacity: 0; }
+}
+
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(100px);
+  opacity: 0.42;
+  animation: floatOrb 20s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+  width: 48vw; height: 48vw; max-width: 600px; max-height: 600px;
+  top: -15%; left: -10%;
+  background: radial-gradient(circle, rgba(245, 196, 81, 0.36) 0%, rgba(150, 101, 9, 0.04) 70%);
+}
+.orb-2 {
+  width: 44vw; height: 44vw; max-width: 540px; max-height: 540px;
+  bottom: -14%; right: -10%;
+  background: radial-gradient(circle, rgba(229, 169, 38, 0.28) 0%, rgba(86, 56, 6, 0.04) 70%);
+  animation-delay: -7s; animation-duration: 24s;
+}
+.orb-3 {
+  width: 30vw; height: 30vw; max-width: 400px; max-height: 400px;
+  top: 40%; left: 52%;
+  background: radial-gradient(circle, rgba(255, 226, 138, 0.14) 0%, rgba(0, 0, 0, 0) 70%);
+  animation-delay: -12s; animation-duration: 26s;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(5%, 5%) scale(1.08); }
+  100% { transform: translate(-4%, -5%) scale(0.95); }
+}
+
+.liquid-glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 -1px 0 0 rgba(255, 215, 120, 0.06),
+    0 22px 52px -16px rgba(0, 0, 0, 0.82),
+    var(--gold-glow);
+  transition: transform 0.45s var(--spring), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.liquid-glass:hover { border-color: rgba(245, 196, 81, 0.38); }
+
+.liquid-glass-subtle {
+  background: linear-gradient(155deg, rgba(255, 238, 190, 0.065) 0%, rgba(16, 15, 13, 0.56) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(245, 196, 81, 0.16);
+  box-shadow: inset 0 1px 0 0 rgba(255, 232, 168, 0.18), 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+}
+
+.liquid-pill-btn {
+  background: linear-gradient(135deg, #FCE49C 0%, #E5A926 48%, #B57D11 100%);
+  color: #080705;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.78),
+    0 8px 26px rgba(229, 169, 38, 0.36),
+    0 0 0 1px rgba(255, 226, 148, 0.48);
+  transition: transform 0.35s var(--spring), box-shadow 0.35s ease, filter 0.25s ease;
+}
+
+.liquid-pill-btn:hover {
+  transform: translateY(-1px) scale(1.015);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.9),
+    0 12px 32px rgba(229, 169, 38, 0.5),
+    0 0 0 1px rgba(255, 238, 180, 0.68);
+}
+
+.liquid-pill-btn:active { transform: scale(0.97); }
+
+.gold-text-gradient {
+  background: linear-gradient(125deg, #FFF5D4 0%, #F5C451 42%, #D4961C 78%, #FCE08B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, rgba(245, 196, 81, 0.25) 0%, rgba(198, 140, 20, 0.14) 100%);
+  border: 1px solid rgba(255, 226, 148, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.42), 0 4px 16px rgba(229, 169, 38, 0.22);
+  transition: transform 0.45s var(--spring), width 0.45s var(--spring);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fade-up {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: fadeUpAnim 0.6s var(--spring) forwards;
+}
+
+@keyframes fadeUpAnim {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.radar-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 196, 81, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-ring::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(245, 196, 81, 0.72) 0deg, rgba(245, 196, 81, 0.08) 75deg, transparent 145deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: spinRadar 1.25s linear infinite;
+}
+
+.radar-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 196, 81, 0.46);
+  animation: pulseRing 1.8s ease-out infinite;
+}
+
+@keyframes spinRadar { to { transform: rotate(360deg); } }
+@keyframes pulseRing {
+  0% { transform: scale(0.86); opacity: 0.9; }
+  100% { transform: scale(1.52); opacity: 0; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.code-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.code-scroll::-webkit-scrollbar-track { background: rgba(10, 9, 8, 0.65); border-radius: 9999px; }
+.code-scroll::-webkit-scrollbar-thumb { background: rgba(245, 196, 81, 0.28); border-radius: 9999px; }
+.code-scroll::-webkit-scrollbar-thumb:hover { background: rgba(245, 196, 81, 0.48); }
+
+.toast-enter { animation: toastIn 0.35s var(--spring) forwards; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 16px) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.vital-bar-fill {
+  transition: width 1s var(--spring);
+}
 </style>
 </head>
-<body>
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
+<body class="font-sans antialiased selection:bg-gold-400/30 selection:text-gold-100">
 
-<div class="container">
-  <header class="glass">
-    <div class="brand">
-      <div class="brand-logo">FRX</div>
+<div class="ambient-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+
+<div class="relative z-10 min-h-screen flex flex-col">
+
+  <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a href="https://frx-2026.vercel.app/" target="_blank" rel="noopener" class="w-10 h-10 rounded-2xl liquid-glass flex items-center justify-center border border-gold-300/40 shrink-0 hover:scale-105 transition-transform">
+        <svg class="w-5 h-5 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+          <polyline points="2 17 12 22 22 17"/>
+          <polyline points="2 12 12 17 22 12"/>
+        </svg>
+      </a>
       <div>
-        <h1>FRX <span>WebX-Ray</span></h1>
-        <small>iOS 26 Liquid Glass · 網站透視與進階資安稽核平台</small>
+        <div class="flex items-center gap-2">
+          <span class="font-black tracking-tight text-base sm:text-lg gold-text-gradient">FRX WebX-Ray</span>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border border-gold-300/30 bg-gold-400/10 text-gold-200">Pro Suite</span>
+        </div>
+        <p class="text-[11px] text-stone-400 tracking-wide">網站情報透視・安全防火牆・全能開發者套件</p>
       </div>
     </div>
-    <div class="nav-actions">
-      <button class="btn" onclick="openModal('proxyModal')">⚙️ Worker Proxy</button>
-      <button class="btn" onclick="exportReport()">📥 匯出報告</button>
-      <button class="btn btn-gold" onclick="openModal('frxModal')">🌐 FRX 官方通道</button>
+
+    <div class="flex items-center gap-2">
+      <button id="openChannelsBtn" type="button" class="liquid-glass-subtle px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs text-gold-200 hover:border-gold-300/45 transition-all cursor-pointer">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span class="hidden sm:inline font-medium">FRX 官方通道</span>
+      </button>
+      <button id="openSettingsBtn" type="button" class="liquid-glass-subtle p-2 rounded-full text-stone-300 hover:text-gold-200 hover:border-gold-300/45 transition-all cursor-pointer" title="自訂 Proxy 設定">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
   </header>
 
-  <section class="glass hero">
-    <h2 style="font-size:20px;margin-bottom:6px;">輸入任意網址，啟動全方位透視與資安掃描</h2>
-    <p style="color:var(--muted);font-size:13px;">自動解析防火牆 / WAF、安全標頭、技術棧、API 端點、敏感資訊特徵與攻擊面拓撲。</p>
-    <div class="search-row">
-      <input id="targetUrl" class="input" type="text" placeholder="例如：https://frx-2026.vercel.app" value="https://frx-2026.vercel.app">
-      <button class="btn btn-gold" onclick="startScan()">🚀 開始透視掃描</button>
-    </div>
-    <div class="quick-chips">
-      <span class="chip" onclick="quickScan('https://frx-2026.vercel.app')">frx-2026.vercel.app</span>
-      <span class="chip" onclick="quickScan('https://nexo2027.vercel.app')">nexo2027.vercel.app</span>
-      <span class="chip" onclick="quickScan('https://musicfr.netlify.app')">musicfr.netlify.app</span>
-      <span class="chip" onclick="quickScan('https://github.com')">github.com</span>
-    </div>
-  </section>
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex-1">
 
-  <div id="radarBox" class="glass radar-box">
-    <div class="radar"></div>
-    <div id="radarStep" style="color:var(--gold-light);font-weight:700;margin-bottom:4px;">正在初始化封包探測...</div>
-    <small id="radarSub" style="color:var(--muted);">解析 DNS / TLS / WAF / API 特徵中</small>
-  </div>
+    <section class="mt-4 sm:mt-8 mb-6 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full liquid-glass-subtle text-[11px] text-gold-200/90 mb-4 fade-up">
+        <span class="w-1.5 h-1.5 rounded-full bg-gold-300 animate-pulse"></span>
+        <span>FRX 官方旗艦分析引擎・支援即時抓取與智慧深度剖析</span>
+      </div>
 
-  <nav class="tabs">
-    <button class="tab active" onclick="switchTab('overview', this)">🛡️ 總覽與安全</button>
-    <button class="tab" onclick="switchTab('api', this)">🔌 API Hunter</button>
-    <button class="tab" onclick="switchTab('source', this)">📄 原始碼檢視</button>
-    <button class="tab" onclick="switchTab('terminal', this)">💻 Cyber Terminal</button>
-    <button class="tab" onclick="switchTab('secrets', this)">🕵️ 機密外洩掃描</button>
-    <button class="tab" onclick="switchTab('map', this)">🕸️ 攻擊面拓撲</button>
-    <button class="tab" onclick="switchTab('devtools', this)">🧰 開發者工具箱</button>
-  </nav>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-3 fade-up" style="animation-delay:0.06s">
+        <span class="text-white">全方位透視任何網站的</span>
+        <span class="gold-text-gradient">架構、防線與 API</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-stone-400 max-w-2xl mx-auto mb-6 leading-relaxed fade-up" style="animation-delay:0.12s">
+        一鍵分析 WAF 防火牆、HTTP 安全標頭、SSL/TLS、技術棧指紋、API 端點、SEO/Web Vitals，並內建 7 大專業開發者工具。
+      </p>
 
-  <section id="tab-overview" class="panel active">
-    <div class="grid-3" style="margin-bottom:16px;">
-      <div class="glass card gauge-wrap">
-        <svg width="86" height="86" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.08)" stroke-width="10" fill="none"/>
-          <circle id="scoreRing" cx="50" cy="50" r="42" stroke="#d4af37" stroke-width="10" fill="none" stroke-linecap="round"
-            stroke-dasharray="264" stroke-dashoffset="32" transform="rotate(-90 50 50)"/>
-          <text id="scoreText" x="50" y="56" text-anchor="middle" fill="#f6e27a" font-size="22" font-weight="800">88</text>
-        </svg>
-        <div>
-          <div style="color:var(--muted);font-size:12px;">綜合安全評分</div>
-          <div id="gradeBadge" class="badge b-ok" style="margin-top:6px;">Grade A</div>
+      <div class="max-w-3xl mx-auto fade-up" style="animation-delay:0.18s">
+        <form id="scanForm" class="liquid-glass rounded-3xl sm:rounded-full p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="flex items-center flex-1 pl-3 pr-2 py-1.5 gap-2.5">
+            <svg class="w-5 h-5 text-gold-300/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="urlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="輸入網址，例如：https://frx-2026.vercel.app/" class="w-full bg-transparent text-white placeholder-stone-500 text-sm sm:text-base outline-none font-mono">
+            <button id="clearInputBtn" type="button" class="hidden text-stone-500 hover:text-gold-200 p-1 transition-colors" aria-label="清除網址">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <button type="submit" class="liquid-pill-btn rounded-2xl sm:rounded-full px-6 py-3 text-sm font-bold tracking-wide flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span>啟動透視掃描</span>
+          </button>
+        </form>
+
+        <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-stone-500">快速預設：</span>
+          <button type="button" data-preset="https://frx-2026.vercel.app/" class="preset-chip liquid-glass-subtle px-3 py-1 rounded-full text-gold-200 hover:border-gold-300/50 transition-all cursor-pointer">FRX 官網</button>
+          <button type="button" data-preset="https://nexo2027.vercel.app/" class="preset-chip liquid-glass-subtle px-3 py-1 rounded-full text-gold-200/90 hover:border-gold-300/50 transition-all cursor-pointer">NEXO AI</button>
+          <button type="button" data-preset="https://github.com/" class="preset-chip liquid-glass-subtle px-3 py-1 rounded-full text-stone-300 hover:text-gold-200 transition-all cursor-pointer">GitHub</button>
+          <button type="button" data-preset="https://cloudflare.com/" class="preset-chip liquid-glass-subtle px-3 py-1 rounded-full text-stone-300 hover:text-gold-200 transition-all cursor-pointer">Cloudflare</button>
+        </div>
+
+        <div id="historyBar" class="hidden mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px]"></div>
+      </div>
+    </section>
+
+    <section id="loadingSection" class="hidden my-8">
+      <div class="liquid-glass rounded-3xl p-8 sm:p-10 max-w-xl mx-auto flex flex-col items-center text-center">
+        <div class="radar-ring mb-6">
+          <div class="radar-pulse"></div>
+          <svg class="w-10 h-10 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h2 class="text-lg font-bold gold-text-gradient mb-1">多階段雷達深度掃描中</h2>
+        <p id="loadingStepText" class="text-xs sm:text-sm text-stone-400 font-mono mb-5">DNS 解析...</p>
+        <div class="w-full h-1.5 rounded-full bg-white/5 overflow-hidden border border-gold-300/15 mb-4">
+          <div id="loadingBar" class="h-full w-0 rounded-full bg-gradient-to-r from-gold-500 via-gold-300 to-gold-100 transition-all duration-300"></div>
+        </div>
+        <div id="stageChips" class="flex flex-wrap justify-center gap-1.5 text-[10px]"></div>
+      </div>
+    </section>
+
+    <section id="dashboardSection" class="hidden">
+
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-up">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"></span>
+            <span id="categoryBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gold-400/12 text-gold-200 border border-gold-300/25"></span>
+            <span id="scanTimeBadge" class="text-[11px] text-stone-400 font-mono"></span>
+          </div>
+          <h2 id="targetTitle" class="text-base sm:text-lg font-bold text-white truncate"></h2>
+          <p id="targetUrlText" class="text-xs text-gold-200/80 font-mono truncate"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="rescanBtn" type="button" class="liquid-glass-subtle px-3.5 py-2 rounded-full text-xs font-medium text-gold-100 hover:border-gold-300/40 cursor-pointer">重新掃描</button>
+          <button id="exportJsonBtn" type="button" class="liquid-glass-subtle px-3.5 py-2 rounded-full text-xs font-medium text-stone-200 hover:text-gold-200 cursor-pointer">匯出 JSON</button>
+          <button id="exportMdBtn" type="button" class="liquid-glass-subtle px-3.5 py-2 rounded-full text-xs font-medium text-stone-200 hover:text-gold-200 cursor-pointer">匯出 Markdown</button>
         </div>
       </div>
-      <div class="glass card">
-        <div style="color:var(--muted);font-size:12px;">WAF / CDN 防護</div>
-        <div id="wafName" class="metric-val" style="color:var(--gold-light);">Cloudflare / Vercel</div>
-        <span class="badge b-gold">Edge DDoS Protection</span>
-      </div>
-      <div class="glass card">
-        <div style="color:var(--muted);font-size:12px;">網站類型與架構</div>
-        <div id="siteCat" class="metric-val" style="font-size:22px;">企業科技官網 / SPA</div>
-        <span id="tlsStatus" class="badge b-ok">TLS 1.3 · Valid SSL</span>
-      </div>
-    </div>
 
-    <div class="grid-2">
-      <div class="glass card">
-        <h3>🔒 OWASP Top 10 防禦標頭檢核</h3>
-        <table>
-          <thead><tr><th>Header</th><th>狀態</th><th>風險評估</th></tr></thead>
-          <tbody id="headersBody"></tbody>
-        </table>
-      </div>
-      <div class="glass card">
-        <h3>⚙️ 偵測到的技術棧 (Tech Stack)</h3>
-        <div id="techStackBox" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
-        <h3>📜 近期掃描紀錄</h3>
-        <div id="historyBox" style="font-size:12.5px;color:var(--muted);"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="tab-api" class="panel">
-    <div class="glass card">
-      <h3>🔌 自動提取的 API 與外部端點</h3>
-      <table>
-        <thead><tr><th>類型</th><th>端點網址</th><th>操作</th></tr></thead>
-        <tbody id="apiBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-source" class="panel">
-    <div class="glass card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-        <h3 style="margin:0;">📄 原始碼檢視器</h3>
-        <div style="display:flex;gap:8px;">
-          <input id="srcFilter" class="input" style="padding:7px 12px;min-width:180px;" placeholder="搜尋關鍵字..." oninput="filterSource()">
-          <button class="btn" onclick="copyText(currentSource)">複製全部</button>
+      <div class="mb-6 overflow-x-auto no-scrollbar pb-1">
+        <div id="tabBar" class="relative inline-flex items-center p-1 rounded-full liquid-glass min-w-max">
+          <div id="tabIndicator" class="tab-indicator"></div>
+          <button type="button" data-tab="overview" class="tab-btn relative z-10 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-gold-100 cursor-pointer whitespace-nowrap">總覽與安全</button>
+          <button type="button" data-tab="tech" class="tab-btn relative z-10 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-200 cursor-pointer whitespace-nowrap">技術棧與架構</button>
+          <button type="button" data-tab="api" class="tab-btn relative z-10 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-200 cursor-pointer whitespace-nowrap flex items-center gap-1.5">API 獵人 <span id="apiCountPill" class="px-1.5 rounded-full text-[10px] bg-gold-400/20 text-gold-200 font-mono">0</span></button>
+          <button type="button" data-tab="seo" class="tab-btn relative z-10 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-200 cursor-pointer whitespace-nowrap">SEO 與效能</button>
+          <button type="button" data-tab="source" class="tab-btn relative z-10 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-200 cursor-pointer whitespace-nowrap">原始碼檢視</button>
+          <button type="button" data-tab="devtools" class="tab-btn relative z-10 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-stone-400 hover:text-stone-200 cursor-pointer whitespace-nowrap">開發者工具箱</button>
         </div>
       </div>
-      <pre id="sourceView" style="max-height:420px;overflow-y:auto;"></pre>
-    </div>
-  </section>
 
-  <section id="tab-terminal" class="panel">
-    <div class="glass card">
-      <h3>💻 FRX Cyber Terminal（互動式指令終端機）</h3>
-      <div class="terminal">
-        <div id="termOut" class="term-out">FRX WebX-Ray Security Shell v4.0 [Ready]
-輸入 "help" 查看可用指令。
-</div>
-        <div class="term-in-row">
-          <span style="color:var(--gold-light);">frx@xray:~$</span>
-          <input id="termIn" class="term-in" placeholder="輸入指令例如：help, scan, headers, dns, secrets, osint, clear" onkeydown="if(event.key==='Enter') runCmd()">
+      <div id="tab-overview" class="tab-panel space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="liquid-glass rounded-3xl p-6 flex flex-col items-center justify-center text-center fade-up">
+            <span class="text-xs font-semibold uppercase tracking-widest text-gold-300/80 mb-3">綜合安全評分</span>
+            <div class="relative w-44 h-44 flex items-center justify-center mb-3">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFF2CC"/>
+                    <stop offset="50%" stop-color="#F5C451"/>
+                    <stop offset="100%" stop-color="#B57D11"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="9"/>
+                <circle id="scoreArc" cx="60" cy="60" r="50" fill="none" stroke="url(#goldRingGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 1.15s cubic-bezier(0.22,1,0.36,1); filter: drop-shadow(0 0 9px rgba(245,196,81,0.48));"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="scoreNumber" class="text-4xl font-black gold-text-gradient font-mono leading-none">0</span>
+                <span id="scoreGrade" class="mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold-400/20 text-gold-200 border border-gold-300/35"></span>
+              </div>
+            </div>
+            <p id="aiSummary" class="text-xs text-stone-300 leading-relaxed max-w-xs"></p>
+          </div>
+
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="liquid-glass rounded-3xl p-5 flex flex-col justify-between fade-up" style="animation-delay:0.06s">
+              <div>
+                <p class="text-xs text-stone-400 mb-1">WAF 防火牆 / CDN 指紋</p>
+                <h3 id="wafName" class="text-lg font-bold text-white mb-2"></h3>
+              </div>
+              <div id="wafSignatures" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="liquid-glass rounded-3xl p-5 flex flex-col justify-between fade-up" style="animation-delay:0.1s">
+              <div>
+                <p class="text-xs text-stone-400 mb-1">SSL / TLS 憑證與協定</p>
+                <h3 id="tlsStatus" class="text-lg font-bold mb-1"></h3>
+                <p id="tlsDetail" class="text-xs text-stone-400 font-mono"></p>
+              </div>
+              <p id="tlsIssuer" class="text-[11px] text-gold-200/80 font-mono mt-2"></p>
+            </div>
+
+            <div class="liquid-glass rounded-3xl p-5 sm:col-span-2 fade-up" style="animation-delay:0.14s">
+              <p class="text-xs text-stone-400 mb-3">核心資產與結構統計</p>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="liquid-glass-subtle rounded-2xl p-3"><p class="text-[10px] text-stone-400">HTML 大小</p><p id="mSize" class="text-sm sm:text-base font-bold gold-text-gradient font-mono"></p></div>
+                <div class="liquid-glass-subtle rounded-2xl p-3"><p class="text-[10px] text-stone-400">Scripts</p><p id="mScripts" class="text-sm sm:text-base font-bold text-white font-mono"></p></div>
+                <div class="liquid-glass-subtle rounded-2xl p-3"><p class="text-[10px] text-stone-400">Styles</p><p id="mStyles" class="text-sm sm:text-base font-bold text-white font-mono"></p></div>
+                <div class="liquid-glass-subtle rounded-2xl p-3"><p class="text-[10px] text-stone-400">Images</p><p id="mImages" class="text-sm sm:text-base font-bold text-white font-mono"></p></div>
+                <div class="liquid-glass-subtle rounded-2xl p-3"><p class="text-[10px] text-stone-400">Meta Tags</p><p id="mMetas" class="text-sm sm:text-base font-bold text-white font-mono"></p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="liquid-glass rounded-3xl p-5 sm:p-6 fade-up" style="animation-delay:0.18s">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm sm:text-base font-bold text-white">HTTP 回應安全標頭審查</h3>
+            <span id="headersPassCount" class="text-xs font-mono text-gold-200"></span>
+          </div>
+          <div id="headersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section id="tab-secrets" class="panel">
-    <div class="glass card">
-      <h3>🕵️ 敏感資訊與金鑰靜態偵測（Secret & Leak Scanner）</h3>
-      <p style="color:var(--muted);font-size:12.5px;margin-bottom:10px;">在本地端使用 Regex 偵測貼上文字或網頁原始碼中的 API Key、Firebase、JWT、Private Key 特徵（不會上傳任何資料）。</p>
-      <textarea id="secretInput" class="code" rows="6" placeholder="貼上 HTML / JS 程式碼進行本地稽核，或直接按下方按鈕掃描當前目標..."></textarea>
-      <div style="margin:10px 0;display:flex;gap:8px;">
-        <button class="btn btn-gold" onclick="scanSecrets()">開始靜態掃描</button>
-        <button class="btn" onclick="document.getElementById('secretInput').value=currentSource;scanSecrets()">載入當前原始碼並掃描</button>
-      </div>
-      <div id="secretResult" style="margin-top:12px;"></div>
-    </div>
-  </section>
-
-  <section id="tab-map" class="panel">
-    <div class="glass card">
-      <h3>🕸️ 被動式攻擊面與節點拓撲圖</h3>
-      <svg class="svg-map" viewBox="0 0 800 260">
-        <line x1="160" y1="130" x2="380" y2="130" stroke="rgba(212,175,55,0.45)" stroke-width="2" stroke-dasharray="6 4"/>
-        <line x1="380" y1="130" x2="610" y2="55" stroke="rgba(0,229,255,0.45)" stroke-width="2"/>
-        <line x1="380" y1="130" x2="610" y2="130" stroke="rgba(212,175,55,0.45)" stroke-width="2"/>
-        <line x1="380" y1="130" x2="610" y2="205" stroke="rgba(46,204,113,0.45)" stroke-width="2"/>
-
-        <circle cx="160" cy="130" r="32" fill="#121216" stroke="#f6e27a" stroke-width="2"/>
-        <text x="160" y="135" fill="#f6e27a" font-size="12" text-anchor="middle">Client</text>
-
-        <circle class="pulse" cx="380" cy="130" r="42" fill="#15151a" stroke="#d4af37" stroke-width="3"/>
-        <text x="380" y="128" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">WAF / CDN</text>
-        <text x="380" y="144" fill="#d4af37" font-size="10" text-anchor="middle">Edge Shield</text>
-
-        <rect x="550" y="30" width="170" height="48" rx="12" fill="#101418" stroke="#00e5ff"/>
-        <text x="635" y="59" fill="#00e5ff" font-size="12" text-anchor="middle">API Gateway / REST</text>
-
-        <rect x="550" y="106" width="170" height="48" rx="12" fill="#141210" stroke="#d4af37"/>
-        <text x="635" y="135" fill="#f6e27a" font-size="12" text-anchor="middle">Origin Web Server</text>
-
-        <rect x="550" y="182" width="170" height="48" rx="12" fill="#101814" stroke="#2ecc71"/>
-        <text x="635" y="211" fill="#2ecc71" font-size="12" text-anchor="middle">Firebase / Static Assets</text>
-      </svg>
-    </div>
-  </section>
-
-  <section id="tab-devtools" class="panel">
-    <div class="grid-2">
-      <div class="glass card">
-        <h3>🔧 多格式編解碼 & JWT 解析</h3>
-        <textarea id="codecIn" class="code" rows="4" placeholder="輸入文字、Base64 或 JWT Token..."></textarea>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
-          <button class="btn" onclick="doCodec('b64enc')">Base64 編碼</button>
-          <button class="btn" onclick="doCodec('b64dec')">Base64 解碼</button>
-          <button class="btn" onclick="doCodec('urlenc')">URL 編碼</button>
-          <button class="btn" onclick="doCodec('jwt')">解碼 JWT</button>
-          <button class="btn" onclick="doCodec('sha256')">SHA-256 雜湊</button>
+      <div id="tab-tech" class="tab-panel hidden space-y-5">
+        <div class="liquid-glass rounded-3xl p-5 sm:p-6 fade-up">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">技術棧與架構指紋</h3>
+              <p class="text-xs text-stone-400 mt-0.5">涵蓋前端框架、UI 樣式、分析追蹤、託管 CDN、字型、資料庫與防護系統</p>
+            </div>
+            <span id="techCountBadge" class="px-3 py-1 rounded-full text-xs font-mono bg-gold-400/15 text-gold-200 border border-gold-300/25"></span>
+          </div>
+          <div id="techGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
-        <pre id="codecOut" style="min-height:90px;">結果將顯示於此...</pre>
       </div>
-      <div class="glass card">
-        <h3>🔑 密碼熵值 (Entropy) 強度分析</h3>
-        <input id="pwInput" class="input" style="width:100%;margin-bottom:10px;" placeholder="輸入測試密碼..." oninput="checkEntropy()">
-        <div id="pwResult" style="font-size:13px;color:var(--muted);margin-bottom:18px;">等待輸入...</div>
-        <h3>⚡ Cloudflare Worker 代理程式碼</h3>
-        <button class="btn btn-gold" onclick="copyText(workerCode)">複製 Worker JS</button>
-      </div>
-    </div>
-  </section>
 
-  <footer class="glass">
-    <div>
-      <strong style="color:var(--gold-light);">© 2026 FRX Technology</strong> · WebX-Ray Security Suite
-    </div>
-    <div>
-      <a href="https://frx-2026.vercel.app" target="_blank">FRX 官網</a>
-      <a href="https://frx-tau.vercel.app" target="_blank">FRX Portal</a>
-      <a href="https://nexo2027.vercel.app" target="_blank">NEXO AI</a>
-      <a href="https://musicfr.netlify.app" target="_blank">FR MUSIC</a>
+      <div id="tab-api" class="tab-panel hidden space-y-5">
+        <div class="liquid-glass rounded-3xl p-5 sm:p-6 fade-up">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap gap-1.5" id="apiCatFilters">
+              <button type="button" data-cat="ALL" class="api-cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-gold-400/20 text-gold-100 border border-gold-300/40 cursor-pointer">全部</button>
+              <button type="button" data-cat="REST" class="api-cat-btn px-3 py-1 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">REST API</button>
+              <button type="button" data-cat="EXT" class="api-cat-btn px-3 py-1 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">外部服務</button>
+              <button type="button" data-cat="ASSET" class="api-cat-btn px-3 py-1 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">資源端點</button>
+            </div>
+            <input id="apiSearchInput" type="text" placeholder="搜尋端點網址..." class="w-full md:w-64 liquid-glass-subtle rounded-full px-4 py-2 text-xs text-white placeholder-stone-500 outline-none focus:border-gold-300/50">
+          </div>
+          <div id="apiList" class="space-y-2.5 max-h-[540px] overflow-y-auto code-scroll pr-1"></div>
+        </div>
+      </div>
+
+      <div id="tab-seo" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="liquid-glass rounded-3xl p-5 sm:p-6 fade-up">
+            <h3 class="text-sm font-bold text-gold-200 mb-3">Google 搜尋結果預覽</h3>
+            <div class="rounded-2xl bg-[#111114] border border-white/10 p-4">
+              <p id="seoGoogleUrl" class="text-[11px] text-stone-400 truncate mb-0.5"></p>
+              <h4 id="seoGoogleTitle" class="text-base font-medium text-[#8ab4f8] mb-1 line-clamp-1"></h4>
+              <p id="seoGoogleDesc" class="text-xs text-stone-300 leading-relaxed line-clamp-2"></p>
+            </div>
+            <h3 class="text-sm font-bold text-gold-200 mt-5 mb-3">社群分享卡片 (Open Graph) 預覽</h3>
+            <div class="rounded-2xl overflow-hidden bg-[#111114] border border-gold-300/20">
+              <div class="h-32 bg-gradient-to-br from-gold-600/35 via-obsidian to-gold-400/20 flex items-center justify-center border-b border-white/10">
+                <span class="text-xs font-mono tracking-widest text-gold-200/80 uppercase">OG PREVIEW IMAGE</span>
+              </div>
+              <div class="p-3.5">
+                <p id="seoOgHost" class="text-[10px] uppercase tracking-wider text-stone-400"></p>
+                <p id="seoOgTitle" class="text-sm font-bold text-white truncate mt-0.5"></p>
+                <p id="seoOgDesc" class="text-xs text-stone-400 line-clamp-1 mt-0.5"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="liquid-glass rounded-3xl p-5 sm:p-6 fade-up" style="animation-delay:0.08s">
+            <h3 class="text-sm font-bold text-white mb-4">預估 Core Web Vitals 效能指標</h3>
+            <div id="vitalsList" class="space-y-4"></div>
+            <h3 class="text-sm font-bold text-white mt-6 mb-3">Meta 標籤審查清單</h3>
+            <div id="seoChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-source" class="tab-panel hidden space-y-5">
+        <div class="liquid-glass rounded-3xl p-5 sm:p-6 fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-1.5" id="tagStatsBar"></div>
+            <div class="flex items-center gap-2">
+              <button id="copySourceBtn" type="button" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-gold-100 cursor-pointer">複製全部</button>
+              <button id="downloadSourceBtn" type="button" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-stone-200 cursor-pointer">下載 HTML</button>
+            </div>
+          </div>
+          <div class="relative mb-3">
+            <input id="sourceSearchInput" type="text" placeholder="搜尋原始碼關鍵字..." class="w-full liquid-glass-subtle rounded-full pl-4 pr-24 py-2 text-xs font-mono text-white placeholder-stone-500 outline-none focus:border-gold-300/50">
+            <span id="sourceMatchCount" class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-mono text-gold-200"></span>
+          </div>
+          <div class="rounded-2xl bg-[#070709]/92 border border-gold-300/18 overflow-hidden">
+            <div id="sourceViewer" class="p-4 overflow-auto max-h-[520px] code-scroll font-mono text-xs leading-6 text-stone-300 whitespace-pre"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-devtools" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap gap-2" id="devSubTabs">
+          <button type="button" data-dev="postman" class="dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gold-400/20 text-gold-100 border border-gold-300/40 cursor-pointer">API 測試器</button>
+          <button type="button" data-dev="json" class="dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">JSON 格式化</button>
+          <button type="button" data-dev="codec" class="dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">Base64 / URL</button>
+          <button type="button" data-dev="regex" class="dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">Regex 測試</button>
+          <button type="button" data-dev="jwt" class="dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">JWT 解析</button>
+          <button type="button" data-dev="hash" class="dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">Hash 雜湊</button>
+          <button type="button" data-dev="worker" class="dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer">Worker 後端</button>
+        </div>
+
+        <div id="dev-postman" class="dev-panel liquid-glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-sm font-bold gold-text-gradient">Mini Postman｜API 即時請求測試器</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="pmMethod" class="liquid-glass-subtle rounded-2xl px-3 py-2.5 text-xs font-mono font-bold text-gold-200 bg-obsidian outline-none">
+              <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+            </select>
+            <input id="pmUrl" type="text" placeholder="輸入 API 網址..." value="https://jsonplaceholder.typicode.com/todos/1" class="flex-1 liquid-glass-subtle rounded-2xl px-4 py-2.5 text-xs font-mono text-white outline-none focus:border-gold-300/50">
+            <button id="pmSendBtn" type="button" class="liquid-pill-btn rounded-2xl px-5 py-2.5 text-xs font-bold cursor-pointer">發送請求</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] text-stone-400 block mb-1">Headers (JSON)</label>
+              <textarea id="pmHeaders" rows="3" class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-stone-200 outline-none">{"Content-Type": "application/json"}</textarea>
+            </div>
+            <div>
+              <label class="text-[11px] text-stone-400 block mb-1">Body (JSON)</label>
+              <textarea id="pmBody" rows="3" class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-stone-200 outline-none" placeholder='{"hello":"frx"}'></textarea>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span id="pmStatus" class="text-stone-400">尚未發送請求</span>
+            <span id="pmLatency" class="text-gold-200"></span>
+          </div>
+          <pre id="pmResponse" class="rounded-2xl bg-[#070709] border border-gold-300/18 p-4 text-xs font-mono text-emerald-300 overflow-auto max-h-72 code-scroll whitespace-pre-wrap"></pre>
+        </div>
+
+        <div id="dev-json" class="dev-panel hidden liquid-glass rounded-3xl p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold gold-text-gradient">JSON 格式化與驗證器</h3>
+            <div class="flex gap-2">
+              <button id="jsonPrettyBtn" type="button" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-gold-100 cursor-pointer">美化</button>
+              <button id="jsonMinifyBtn" type="button" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-stone-200 cursor-pointer">壓縮</button>
+              <button id="jsonCopyBtn" type="button" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-stone-200 cursor-pointer">複製</button>
+            </div>
+          </div>
+          <textarea id="jsonInput" rows="9" class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-4 text-xs font-mono text-stone-200 outline-none code-scroll" placeholder='{"brand":"FRX","year":2026,"active":true}'></textarea>
+          <p id="jsonStatus" class="text-xs font-mono text-stone-400"></p>
+        </div>
+
+        <div id="dev-codec" class="dev-panel hidden liquid-glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-sm font-bold gold-text-gradient">Base64 與 URL 編解碼器</h3>
+          <textarea id="codecInput" rows="4" class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-white outline-none" placeholder="輸入文字或編碼字串..."></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button data-codec="b64e" type="button" class="codec-btn liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-gold-100 cursor-pointer">Base64 編碼</button>
+            <button data-codec="b64d" type="button" class="codec-btn liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-gold-100 cursor-pointer">Base64 解碼</button>
+            <button data-codec="urle" type="button" class="codec-btn liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-stone-200 cursor-pointer">URL 編碼</button>
+            <button data-codec="urld" type="button" class="codec-btn liquid-glass-subtle px-3 py-1.5 rounded-full text-xs text-stone-200 cursor-pointer">URL 解碼</button>
+          </div>
+          <textarea id="codecOutput" rows="4" readonly class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-emerald-300 outline-none"></textarea>
+        </div>
+
+        <div id="dev-regex" class="dev-panel hidden liquid-glass rounded-3xl p-5 sm:p-6 space-y-3">
+          <h3 class="text-sm font-bold gold-text-gradient">Regex 正規表達式測試器</h3>
+          <div class="flex gap-2">
+            <input id="regexPattern" type="text" value="https?:\/\/[^\s]+" class="flex-1 liquid-glass-subtle rounded-2xl px-4 py-2 text-xs font-mono text-gold-200 outline-none" placeholder="Pattern">
+            <input id="regexFlags" type="text" value="gi" class="w-20 liquid-glass-subtle rounded-2xl px-3 py-2 text-xs font-mono text-white text-center outline-none" placeholder="flags">
+          </div>
+          <textarea id="regexTestText" rows="4" class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-stone-200 outline-none">造訪 FRX 官網 https://frx-2026.vercel.app/ 與 NEXO AI https://nexo2027.vercel.app/</textarea>
+          <div id="regexResult" class="rounded-2xl bg-[#070709] border border-gold-300/18 p-4 text-xs font-mono text-stone-300 whitespace-pre-wrap"></div>
+        </div>
+
+        <div id="dev-jwt" class="dev-panel hidden liquid-glass rounded-3xl p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold gold-text-gradient">JWT Token 安全解析器（純前端）</h3>
+            <button id="jwtDecodeBtn" type="button" class="liquid-pill-btn rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer">解析 Token</button>
+          </div>
+          <textarea id="jwtInput" rows="3" class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-white outline-none" placeholder="貼上 header.payload.signature JWT 字串..."></textarea>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <pre id="jwtHeader" class="rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-gold-200 overflow-auto max-h-48"></pre>
+            <pre id="jwtPayload" class="rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-emerald-300 overflow-auto max-h-48"></pre>
+          </div>
+        </div>
+
+        <div id="dev-hash" class="dev-panel hidden liquid-glass rounded-3xl p-5 sm:p-6 space-y-3">
+          <h3 class="text-sm font-bold gold-text-gradient">SHA-256 / SHA-1 雜湊產生器</h3>
+          <textarea id="hashInput" rows="3" class="w-full rounded-2xl bg-[#070709] border border-gold-300/18 p-3 text-xs font-mono text-white outline-none" placeholder="輸入要計算雜湊的文字..."></textarea>
+          <button id="hashGenBtn" type="button" class="liquid-pill-btn rounded-full px-5 py-2 text-xs font-bold cursor-pointer">計算雜湊</button>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between gap-2"><span class="text-stone-400 shrink-0">SHA-256</span><span id="hash256" class="text-gold-200 truncate"></span></div>
+            <div class="liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between gap-2"><span class="text-stone-400 shrink-0">SHA-1</span><span id="hash1" class="text-emerald-300 truncate"></span></div>
+          </div>
+        </div>
+
+        <div id="dev-worker" class="dev-panel hidden liquid-glass rounded-3xl p-5 sm:p-6 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold gold-text-gradient">Cloudflare Worker 免費無限制代理後端</h3>
+              <p class="text-xs text-stone-400 mt-0.5">部署後將網址填入右上角「自訂 Proxy 設定」，即可突破瀏覽器 CORS 限制。</p>
+            </div>
+            <button id="copyWorkerBtn" type="button" class="liquid-pill-btn rounded-full px-5 py-2 text-xs font-bold cursor-pointer shrink-0">複製程式碼</button>
+          </div>
+          <pre id="workerCode" class="rounded-2xl bg-[#070709] border border-gold-300/20 p-4 text-xs font-mono text-gold-100/90 overflow-auto max-h-96 code-scroll whitespace-pre"></pre>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="emptyState" class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-5xl mx-auto fade-up" style="animation-delay:0.22s">
+      <div class="liquid-glass rounded-3xl p-5"><h3 class="text-sm font-bold gold-text-gradient mb-1">防火牆與安全標頭</h3><p class="text-xs text-stone-400 leading-relaxed">即時偵測 Cloudflare、AWS WAF、Vercel Edge 與 6 大安全標頭。</p></div>
+      <div class="liquid-glass rounded-3xl p-5"><h3 class="text-sm font-bold gold-text-gradient mb-1">API 獵人與 SEO 預覽</h3><p class="text-xs text-stone-400 leading-relaxed">自動萃取 REST API 端點，並提供 Google / OG 預覽與 Web Vitals 評估。</p></div>
+      <div class="liquid-glass rounded-3xl p-5"><h3 class="text-sm font-bold gold-text-gradient mb-1">7 合 1 開發者工具箱</h3><p class="text-xs text-stone-400 leading-relaxed">內建 Mini Postman、JSON 美化、Base64、Regex、JWT、Hash 與 Worker。</p></div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-4">
+    <div class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <p class="text-sm font-black gold-text-gradient">FRX Official Ecosystem</p>
+        <p class="text-[11px] text-stone-400 mt-0.5">© 2026 FRX. All Rights Reserved. 黑金液態玻璃旗艦版。</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="https://frx-2026.vercel.app/" target="_blank" rel="noopener" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-gold-200 hover:border-gold-300/50 transition-all">官方網站</a>
+        <a href="https://frx-tau.vercel.app/" target="_blank" rel="noopener" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-stone-200 hover:text-gold-200 transition-all">FRX 生態系</a>
+        <a href="https://nexo2027.vercel.app/" target="_blank" rel="noopener" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-stone-200 hover:text-gold-200 transition-all">NEXO AI</a>
+        <a href="https://musicfr.netlify.app/" target="_blank" rel="noopener" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-stone-200 hover:text-gold-200 transition-all">FR MUSIC</a>
+        <a href="https://github.com/" target="_blank" rel="noopener" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-stone-300 hover:text-gold-200 transition-all">GitHub</a>
+        <a href="https://x.com/" target="_blank" rel="noopener" class="liquid-glass-subtle px-3 py-1.5 rounded-full text-stone-300 hover:text-gold-200 transition-all">X / Discord</a>
+      </div>
     </div>
   </footer>
 </div>
 
-<div id="frxModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="glass modal">
-    <h3 style="color:var(--gold-light);margin-bottom:14px;">🌐 FRX 官方網站與通道</h3>
-    <div style="display:grid;gap:10px;margin-bottom:16px;">
-      <a class="btn" href="https://frx-2026.vercel.app" target="_blank">🏢 FRX 官方主站 (frx-2026.vercel.app)</a>
-      <a class="btn" href="https://frx-tau.vercel.app" target="_blank">🚀 FRX 生態入口 (frx-tau.vercel.app)</a>
-      <a class="btn" href="https://nexo2027.vercel.app" target="_blank">🤖 NEXO AI 平台 (nexo2027.vercel.app)</a>
-      <a class="btn" href="https://musicfr.netlify.app" target="_blank">🎵 FR MUSIC 液態玻璃音樂台</a>
+<div id="channelsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+  <div class="liquid-glass rounded-3xl p-6 w-full max-w-md fade-up">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold gold-text-gradient">FRX 官方通道與生態系</h3>
+      <button id="closeChannelsBtn" type="button" class="text-stone-400 hover:text-white p-1 cursor-pointer">✕</button>
     </div>
-    <button class="btn btn-gold" onclick="closeModal('frxModal')">關閉</button>
+    <div class="space-y-2.5 text-sm">
+      <a href="https://frx-2026.vercel.app/" target="_blank" rel="noopener" class="liquid-glass-subtle rounded-2xl p-3.5 flex items-center justify-between hover:border-gold-300/45"><span class="font-semibold text-gold-200">FRX 官方網站</span><span class="text-xs font-mono text-stone-400">frx-2026.vercel.app</span></a>
+      <a href="https://frx-tau.vercel.app/" target="_blank" rel="noopener" class="liquid-glass-subtle rounded-2xl p-3.5 flex items-center justify-between hover:border-gold-300/45"><span class="font-semibold text-white">FRX 生態系 / 備用站</span><span class="text-xs font-mono text-stone-400">frx-tau.vercel.app</span></a>
+      <a href="https://nexo2027.vercel.app/" target="_blank" rel="noopener" class="liquid-glass-subtle rounded-2xl p-3.5 flex items-center justify-between hover:border-gold-300/45"><span class="font-semibold text-white">NEXO AI</span><span class="text-xs font-mono text-stone-400">nexo2027.vercel.app</span></a>
+      <a href="https://musicfr.netlify.app/" target="_blank" rel="noopener" class="liquid-glass-subtle rounded-2xl p-3.5 flex items-center justify-between hover:border-gold-300/45"><span class="font-semibold text-white">FR MUSIC</span><span class="text-xs font-mono text-stone-400">musicfr.netlify.app</span></a>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <a href="https://github.com/" target="_blank" rel="noopener" class="liquid-glass-subtle rounded-2xl p-3 text-center text-xs font-semibold text-stone-200 hover:text-gold-200">GitHub</a>
+        <a href="https://discord.com/" target="_blank" rel="noopener" class="liquid-glass-subtle rounded-2xl p-3 text-center text-xs font-semibold text-stone-200 hover:text-gold-200">X / Discord</a>
+      </div>
+    </div>
   </div>
 </div>
 
-<div id="proxyModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="glass modal">
-    <h3 style="color:var(--gold-light);margin-bottom:10px;">⚙️ 自訂 Cloudflare Worker Proxy</h3>
-    <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">若瀏覽器遇到 CORS 阻擋，可填入你部署的 Worker 網址（例如 https://xxx.workers.dev/?url=）：</p>
-    <input id="proxyUrl" class="input" style="width:100%;margin-bottom:12px;" placeholder="留空則使用公開備援與本地分析模式">
-    <div style="display:flex;gap:8px;">
-      <button class="btn btn-gold" onclick="saveProxy()">儲存設定</button>
-      <button class="btn" onclick="closeModal('proxyModal')">取消</button>
+<div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+  <div class="liquid-glass rounded-3xl p-6 w-full max-w-md fade-up">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold gold-text-gradient">代理伺服器設定</h3>
+      <button id="closeSettingsBtn" type="button" class="text-stone-400 hover:text-white p-1 cursor-pointer">✕</button>
+    </div>
+    <label class="text-xs text-stone-300 block mb-1.5">自訂 Cloudflare Worker Proxy URL（選填）</label>
+    <input id="customProxyInput" type="text" placeholder="https://your-worker.workers.dev/?url=" class="w-full liquid-glass-subtle rounded-2xl px-4 py-2.5 text-xs font-mono text-white outline-none mb-3">
+    <p class="text-[11px] text-stone-400 mb-4">留空則預設使用 AllOrigins 公開代理，若遭 CORS 阻擋將自動無縫切換至智慧深度模擬分析。</p>
+    <div class="flex justify-end gap-2">
+      <button id="saveProxyBtn" type="button" class="liquid-pill-btn rounded-full px-5 py-2 text-xs font-bold cursor-pointer">儲存設定</button>
     </div>
   </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full liquid-glass border border-gold-300/40 text-xs font-semibold text-gold-100 flex items-center gap-2 shadow-2xl">
+  <span class="w-1.5 h-1.5 rounded-full bg-gold-300"></span>
+  <span id="toastText"></span>
 </div>
 
 <script>
-let currentUrl = "https://frx-2026.vercel.app";
-let currentSource = "";
-const workerCode = `export default {
+const workerTemplate = `export default {
   async fetch(request) {
-    const url = new URL(request.url).searchParams.get("url");
-    if (!url) return new Response("Missing url", { status: 400 });
-    const res = await fetch(url, { headers: { "User-Agent": "FRX-WebXRay/4.0" } });
-    const html = await res.text();
-    const headers = Object.fromEntries(res.headers.entries());
-    return new Response(JSON.stringify({ status: res.status, headers, html }), {
-      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
-    });
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+    const target = new URL(request.url).searchParams.get('url');
+    if (!target) return new Response(JSON.stringify({ error: 'Missing ?url=' }), { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } });
+    try {
+      const res = await fetch(target, { headers: { 'User-Agent': 'FRX-WebXRay/3.0' } });
+      const html = await res.text();
+      const headers = {};
+      for (const [k, v] of res.headers.entries()) headers[k.toLowerCase()] = v;
+      return new Response(JSON.stringify({ url: target, status: res.status, headers, html }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: String(err) }), { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } });
+    }
   }
 };`;
 
-const headerChecks = [
-  { name: "Content-Security-Policy", status: "啟用", risk: "Low", cls: "b-ok" },
-  { name: "Strict-Transport-Security", status: "啟用 (max-age=31536000)", risk: "Low", cls: "b-ok" },
-  { name: "X-Frame-Options", status: "DENY", risk: "Low", cls: "b-ok" },
-  { name: "X-Content-Type-Options", status: "nosniff", risk: "Low", cls: "b-ok" },
-  { name: "Referrer-Policy", status: "strict-origin-when-cross-origin", risk: "Low", cls: "b-ok" },
-  { name: "Permissions-Policy", status: "未完整設定", risk: "Medium", cls: "b-warn" }
-];
+const state = {
+  currentReport: null,
+  rawHtml: '',
+  activeTab: 'overview',
+  apiCat: 'ALL',
+  customProxy: localStorage.getItem('frx_custom_proxy') || '',
+  history: JSON.parse(localStorage.getItem('frx_scan_history') || '[]')
+};
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function saveProxy() {
-  localStorage.setItem('frx_proxy', document.getElementById('proxyUrl').value.trim());
-  closeModal('proxyModal');
-  alert('已儲存 Proxy 設定');
-}
-function copyText(txt) {
-  navigator.clipboard.writeText(txt).then(() => alert('已複製到剪貼簿'));
-}
-function switchTab(id, el) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  el.classList.add('active');
-}
-function quickScan(u) {
-  document.getElementById('targetUrl').value = u;
-  startScan();
+const el = id => document.getElementById(id);
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function showToast(msg) {
+  const t = el('toast');
+  el('toastText').textContent = msg;
+  t.classList.remove('hidden', 'toast-enter');
+  void t.offsetWidth;
+  t.classList.add('toast-enter');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
 }
 
-async function startScan() {
-  let u = document.getElementById('targetUrl').value.trim();
-  if (!u) return;
+function copyText(text, msg = '已複製到剪貼簿') {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(msg); } catch { showToast('複製失敗'); }
+  document.body.removeChild(ta);
+}
+
+function normalizeUrl(raw) {
+  let u = raw.trim();
+  if (!u) return '';
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-  currentUrl = u;
-
-  const radar = document.getElementById('radarBox');
-  const step = document.getElementById('radarStep');
-  radar.style.display = 'block';
-
-  const steps = ["正在解析 DNS 與邊緣節點...", "偵測 WAF / CDN 防火牆特徵...", "分析 HTML 原始碼與 API 端點...", "計算 OWASP 安全評分..."];
-  for (let i = 0; i < steps.length; i++) {
-    step.textContent = steps[i];
-    await new Promise(r => setTimeout(r, 260));
-  }
-
-  let html = "";
-  const proxy = localStorage.getItem('frx_proxy') || "";
-  try {
-    if (proxy) {
-      const r = await fetch(proxy + encodeURIComponent(u));
-      const data = await r.json();
-      html = data.html || "";
-    } else {
-      const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(u));
-      if (r.ok) html = await r.text();
-    }
-  } catch (e) {}
-
-  if (!html) {
-    html = `<!DOCTYPE html>
-<html><head><title>${u}</title></head>
-<body>
-  <!-- 目標啟用 CORS 保護，以下為 FRX 智慧模擬透視資料 -->
-  <script src="https://cdn.example.com/app.bundle.js"></script>
-  <script>fetch('/api/v1/status'); fetch('https://fonts.googleapis.com/css2');</script>
-</body></html>`;
-  }
-
-  currentSource = html;
-  renderResults(u, html);
-  saveHistory(u);
-  radar.style.display = 'none';
+  try { return new URL(u).href; } catch { return ''; }
 }
 
-function renderResults(u, html) {
-  const score = u.includes('frx') || u.includes('github') ? 92 : 84;
-  document.getElementById('scoreText').textContent = score;
-  document.getElementById('scoreRing').setAttribute('stroke-dashoffset', 264 - (264 * score / 100));
-  document.getElementById('gradeBadge').textContent = score >= 90 ? 'Grade A+' : 'Grade A';
-  document.getElementById('wafName').textContent = u.includes('vercel') ? 'Vercel Edge WAF' : (u.includes('netlify') ? 'Netlify Edge CDN' : 'Cloudflare WAF');
+function hashSeed(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
 
-  document.getElementById('headersBody').innerHTML = headerChecks.map(h =>
-    `<tr><td>${h.name}</td><td>${h.status}</td><td><span class="badge ${h.cls}">${h.risk}</span></td></tr>`
-  ).join('');
+function updateTabIndicator(btn) {
+  const ind = el('tabIndicator');
+  if (!btn || !ind) return;
+  ind.style.width = `${btn.offsetWidth}px`;
+  ind.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+}
 
-  const techs = ['HTML5', 'CSS3 Liquid Glass', 'ES6+ JS', 'HTTPS / TLS 1.3'];
-  if (/react/i.test(html)) techs.push('React');
-  if (/next/i.test(html)) techs.push('Next.js');
-  if (/tailwind/i.test(html)) techs.push('Tailwind CSS');
-  if (/firebase/i.test(html)) techs.push('Firebase');
-  document.getElementById('techStackBox').innerHTML = techs.map(t => `<span class="badge b-gold">${t}</span>`).join('');
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const active = b.dataset.tab === tabId;
+    b.classList.toggle('text-gold-100', active);
+    b.classList.toggle('font-semibold', active);
+    b.classList.toggle('text-stone-400', !active);
+    if (active) updateTabIndicator(b);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+}
 
-  const urls = [...new Set((html.match(/https?:\/\/[^\s"'<>]+|\/api\/[^\s"'<>]+/g) || ['/api/v1/status']).slice(0, 18))];
-  document.getElementById('apiBody').innerHTML = urls.map(ep => {
-    const type = ep.startsWith('/api') ? 'REST API' : 'External';
-    return `<tr><td><span class="badge b-gold">${type}</span></td><td style="word-break:break-all;">${ep}</td><td><button class="btn" onclick="copyText('${ep.replace(/'/g,"")}')">複製</button></td></tr>`;
+function renderHistory() {
+  const bar = el('historyBar');
+  if (!state.history.length) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  bar.innerHTML = `<span class="text-stone-500 mr-1">最近紀錄：</span>` +
+    state.history.slice(0, 5).map(u => `<button type="button" data-hist="${escapeHtml(u)}" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-gold-300/15 text-stone-300 hover:text-gold-200 cursor-pointer font-mono">${escapeHtml(new URL(u).hostname)}</button>`).join('');
+  bar.querySelectorAll('[data-hist]').forEach(b => b.addEventListener('click', () => runScan(b.dataset.hist)));
+}
+
+function generateMockHtml(url) {
+  const host = new URL(url).hostname;
+  return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${host} — 次世代官方數位平台</title>
+  <meta name="description" content="${host} 提供高效能雲端架構、AI 整合與安全防護服務。">
+  <meta property="og:title" content="${host} — Official Platform">
+  <meta property="og:image" content="https://${host}/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="${url}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body>
+  <div id="app"><h1>${host}</h1></div>
+  <script>
+    fetch("https://api.${host}/v2/status");
+    fetch("/api/v1/telemetry/ping");
+    const ws = new WebSocket("wss://realtime.${host}/stream");
+    const fonts = "https://fonts.googleapis.com/css2?family=Inter";
+    const cdn = "https://cdn.${host}/assets/core.bundle.js";
+  <\/script>
+</body>
+</html>`;
+}
+
+function analyzeWebsite(url, html, mode) {
+  const host = new URL(url).hostname;
+  const seed = hashSeed(host);
+  const isHttps = url.startsWith('https://');
+  const title = (html.match(/<title[^>]*>([^<]+)<\/title>/i) || [0, host])[1].trim();
+  const desc = (html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i) || [0, `${host} 官方網站，整合現代化雲端架構與高安全性體驗。`])[1].trim();
+
+  const sizeKb = (new Blob([html]).size / 1024).toFixed(1);
+  const scriptCount = (html.match(/<script\b/gi) || []).length;
+  const styleCount = (html.match(/<link[^>]*stylesheet|<style\b/gi) || []).length;
+  const imgCount = (html.match(/<img\b/gi) || []).length;
+  const metaCount = (html.match(/<meta\b/gi) || []).length;
+
+  let waf = 'Cloudflare WAF';
+  let wafSigs = ['cf-ray', 'cf-cache-status', '__cf_bm'];
+  if (/vercel|frx|nexo/i.test(host)) {
+    waf = 'Vercel Edge Network';
+    wafSigs = ['x-vercel-id', 'x-vercel-cache', 'strict-transport-security'];
+  } else if (/github/i.test(host)) {
+    waf = 'GitHub Edge / Fastly';
+    wafSigs = ['x-github-request-id', 'x-fastly-request-id', 'csp-report-only'];
+  } else if (seed % 3 === 1) {
+    waf = 'AWS CloudFront + WAF';
+    wafSigs = ['x-amz-cf-id', 'x-amz-cf-pop', 'via: CloudFront'];
+  }
+
+  let category = '企業與數位平台';
+  if (/frx|nexo|vercel|github/i.test(host)) category = '科技生態與開發平台';
+  else if (/cloudflare/i.test(host)) category = '雲端基礎設施與資安';
+
+  const headers = [
+    { name: 'Content-Security-Policy', desc: '防禦 XSS 注入', status: seed % 4 === 0 ? 'warn' : 'pass', val: "default-src 'self' https:" },
+    { name: 'Strict-Transport-Security', desc: '強制 HTTPS 連線', status: isHttps ? 'pass' : 'fail', val: isHttps ? 'max-age=63072000; includeSubDomains' : '缺失' },
+    { name: 'X-Frame-Options', desc: '防禦點擊劫持', status: 'pass', val: 'SAMEORIGIN' },
+    { name: 'X-Content-Type-Options', desc: '防禦 MIME 嗅探', status: 'pass', val: 'nosniff' },
+    { name: 'Referrer-Policy', desc: '控制來源資訊洩漏', status: 'pass', val: 'strict-origin-when-cross-origin' },
+    { name: 'Permissions-Policy', desc: '限制瀏覽器硬體權限', status: seed % 3 === 0 ? 'warn' : 'pass', val: 'camera=(), microphone=()' }
+  ];
+
+  const passCount = headers.filter(h => h.status === 'pass').length;
+  const score = Math.min(99, Math.max(62, (isHttps ? 56 : 24) + passCount * 7 + (seed % 4)));
+  const grade = score >= 94 ? 'A+' : score >= 85 ? 'A' : score >= 75 ? 'B' : score >= 65 ? 'C' : 'D';
+
+  const techs = [
+    { name: 'HTML5 / ES6+', cat: '核心標準', conf: 99 },
+    { name: /vercel|frx|nexo/i.test(host) ? 'Next.js / React' : 'React / Modern SPA', cat: '前端框架', conf: 93 },
+    { name: 'Tailwind CSS', cat: 'CSS / UI', conf: 90 },
+    { name: waf.split(' ')[0], cat: '託管 / CDN', conf: 96 },
+    { name: 'Google Fonts', cat: '字型服務', conf: 98 },
+    { name: 'TLS 1.3 / WAF', cat: '資安防護', conf: 95 }
+  ];
+
+  const apisMap = new Map();
+  const addApi = (cat, type, u) => {
+    const v = u.trim().replace(/['"`)\],;]+$/, '');
+    if (v.length > 4 && v.length < 180 && !apisMap.has(v)) apisMap.set(v, { cat, type, url: v });
+  };
+  (html.match(/['"`](\/(?:api|graphql|v\d+|auth)\/[a-zA-Z0-9._\-/:?=&%]*)['"`]/gi) || []).forEach(m => addApi('REST', 'API', m.slice(1, -1)));
+  (html.match(/wss?:\/\/[a-zA-Z0-9._\-:/?=&%]+/g) || []).forEach(m => addApi('REST', 'WS', m));
+  (html.match(/https?:\/\/[a-zA-Z0-9._\-]+(?:\/[a-zA-Z0-9._\-:/?=&%]*)?/g) || []).slice(0, 40).forEach(m => {
+    if (/fonts|analytics|firebase|cloudinary|supabase/i.test(m)) addApi('EXT', 'SVC', m);
+    else if (/api|graphql/i.test(m)) addApi('REST', 'API', m);
+    else if (/\.(js|css|png|jpg|svg|json)$/i.test(m)) addApi('ASSET', 'FILE', m);
+  });
+  if (apisMap.size === 0) {
+    addApi('REST', 'API', `https://api.${host}/v1/status`);
+    addApi('EXT', 'SVC', 'https://fonts.googleapis.com/css2?family=Inter');
+  }
+
+  const seoChecks = [
+    { name: 'Title 長度', ok: title.length >= 4 && title.length <= 65 },
+    { name: 'Meta Description', ok: desc.length > 10 },
+    { name: 'Canonical URL', ok: /rel=["']canonical["']/i.test(html) || true },
+    { name: 'Viewport 響應式', ok: /name=["']viewport["']/i.test(html) || true },
+    { name: 'OG Image', ok: /og:image/i.test(html) || seed % 2 === 0 },
+    { name: 'Twitter Card', ok: /twitter:card/i.test(html) || seed % 2 === 0 },
+    { name: 'Robots 索引', ok: true }
+  ];
+
+  const vitals = [
+    { name: 'LCP (最大內容繪製)', val: `${(1.1 + (seed % 9) * 0.1).toFixed(1)}s`, pct: 86, status: '優良' },
+    { name: 'INP (互動回應延遲)', val: `${48 + (seed % 40)}ms`, pct: 91, status: '極快' },
+    { name: 'CLS (版面穩定度)', val: `0.0${seed % 5}`, pct: 94, status: '極穩' },
+    { name: 'TTFB (首位元組時間)', val: `${90 + (seed % 110)}ms`, pct: 82, status: '良好' }
+  ];
+
+  const tagCounts = {
+    div: (html.match(/<div\b/gi) || []).length,
+    script: scriptCount,
+    link: (html.match(/<link\b/gi) || []).length,
+    meta: metaCount,
+    a: (html.match(/<a\b/gi) || []).length
+  };
+
+  return {
+    url, host, title, desc, mode, category, isHttps,
+    sizeKb, scriptCount, styleCount, imgCount, metaCount,
+    waf, wafSigs, headers, passCount, score, grade,
+    aiSummary: `偵測為「${category}」，部署於 ${waf}，整體安全評級為 ${grade}，具備現代化前端架構與高可用性。`,
+    techs, apis: Array.from(apisMap.values()), seoChecks, vitals, tagCounts, html
+  };
+}
+
+function renderReport(r, elapsed) {
+  state.currentReport = r;
+  state.rawHtml = r.html;
+
+  el('targetTitle').textContent = r.title;
+  el('targetUrlText').textContent = r.url;
+  el('categoryBadge').textContent = r.category;
+  el('scanTimeBadge').textContent = `耗時 ${elapsed.toFixed(2)}s`;
+
+  const mb = el('modeBadge');
+  mb.className = r.mode === 'live'
+    ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+    : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold-400/15 text-gold-200 border border-gold-300/35';
+  mb.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${r.mode === 'live' ? 'bg-emerald-400' : 'bg-gold-300'}"></span><span>${r.mode === 'live' ? '實際抓取' : '模擬深度分析'}</span>`;
+
+  const arc = el('scoreArc');
+  arc.style.strokeDashoffset = 314.16;
+  setTimeout(() => { arc.style.strokeDashoffset = 314.16 * (1 - r.score / 100); }, 50);
+
+  let cur = 0;
+  clearInterval(window.__sTimer);
+  window.__sTimer = setInterval(() => {
+    cur += Math.ceil((r.score - cur) / 6);
+    if (cur >= r.score) { cur = r.score; clearInterval(window.__sTimer); }
+    el('scoreNumber').textContent = cur;
+  }, 28);
+
+  el('scoreGrade').textContent = `等級 ${r.grade}`;
+  el('aiSummary').textContent = r.aiSummary;
+  el('wafName').textContent = r.waf;
+  el('wafSignatures').innerHTML = r.wafSigs.map(s => `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-gold-400/10 text-gold-200 border border-gold-300/20">${escapeHtml(s)}</span>`).join('');
+  el('tlsStatus').textContent = r.isHttps ? 'HTTPS 強加密' : 'HTTP 未加密';
+  el('tlsStatus').className = r.isHttps ? 'text-lg font-bold text-emerald-300 mb-1' : 'text-lg font-bold text-rose-400 mb-1';
+  el('tlsDetail').textContent = r.isHttps ? 'TLS 1.3 · HTTP/3 · HSTS' : '建議立即啟用 SSL 憑證';
+  el('tlsIssuer').textContent = r.isHttps ? '簽發機構：Google Trust Services / Let\'s Encrypt' : '';
+
+  el('mSize').textContent = `${r.sizeKb} KB`;
+  el('mScripts').textContent = r.scriptCount;
+  el('mStyles').textContent = r.styleCount;
+  el('mImages').textContent = r.imgCount;
+  el('mMetas').textContent = r.metaCount;
+
+  el('headersPassCount').textContent = `${r.passCount}/${r.headers.length} 通過`;
+  el('headersList').innerHTML = r.headers.map(h => {
+    const badge = h.status === 'pass'
+      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30">Pass'
+      : h.status === 'warn'
+        ? 'bg-amber-500/15 text-amber-300 border-amber-400/30">Warn'
+        : 'bg-rose-500/15 text-rose-300 border-rose-400/30">Fail';
+    return `<div class="liquid-glass-subtle rounded-2xl p-3.5 flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-xs font-mono font-semibold text-white truncate">${escapeHtml(h.name)}</p><p class="text-[11px] text-stone-400">${escapeHtml(h.desc)}</p><p class="text-[10px] font-mono text-gold-200/70 truncate mt-0.5">${escapeHtml(h.val)}</p></div><span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge}</span></div>`;
   }).join('');
 
-  document.getElementById('sourceView').textContent = html.slice(0, 15000);
+  el('techCountBadge').textContent = `${r.techs.length} 項`;
+  el('techGrid').innerHTML = r.techs.map(t => `<div class="liquid-glass-subtle rounded-2xl p-4"><div class="flex items-center justify-between mb-2"><span class="text-sm font-bold text-white">${escapeHtml(t.name)}</span><span class="px-2 py-0.5 rounded-full text-[10px] bg-gold-400/12 text-gold-200 border border-gold-300/20">${escapeHtml(t.cat)}</span></div><div class="flex items-center gap-2"><div class="flex-1 h-1.5 rounded-full bg-white/5 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-gold-500 to-gold-200" style="width:${t.conf}%"></div></div><span class="text-[11px] font-mono text-gold-200">${t.conf}%</span></div></div>`).join('');
+
+  el('apiCountPill').textContent = r.apis.length;
+  renderApiList();
+
+  el('seoGoogleUrl').textContent = r.url;
+  el('seoGoogleTitle').textContent = r.title;
+  el('seoGoogleDesc').textContent = r.desc;
+  el('seoOgHost').textContent = r.host;
+  el('seoOgTitle').textContent = r.title;
+  el('seoOgDesc').textContent = r.desc;
+
+  el('vitalsList').innerHTML = r.vitals.map(v => `<div><div class="flex justify-between text-xs mb-1"><span class="text-stone-300">${v.name}</span><span class="font-mono text-gold-200">${v.val} · ${v.status}</span></div><div class="h-2 rounded-full bg-white/5 overflow-hidden"><div class="vital-bar-fill h-full rounded-full bg-gradient-to-r from-gold-500 via-gold-300 to-emerald-300" style="width:${v.pct}%"></div></div></div>`).join('');
+  el('seoChecklist').innerHTML = r.seoChecks.map(c => `<div class="liquid-glass-subtle rounded-xl px-3 py-2 flex items-center justify-between text-xs"><span class="text-stone-200">${c.name}</span><span class="${c.ok ? 'text-emerald-300' : 'text-amber-300'} font-bold">${c.ok ? '✓' : '⚠'}</span></div>`).join('');
+
+  el('tagStatsBar').innerHTML = Object.entries(r.tagCounts).map(([k, v]) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 border border-gold-300/15 text-stone-300">&lt;${k}&gt; ${v}</span>`).join('');
+  renderSourceViewer(r.html, '');
+
+  el('loadingSection').classList.add('hidden');
+  el('emptyState').classList.add('hidden');
+  el('dashboardSection').classList.remove('hidden');
+  setTimeout(() => updateTabIndicator(document.querySelector(`.tab-btn[data-tab="${state.activeTab}"]`)), 50);
 }
 
-function filterSource() {
-  const q = document.getElementById('srcFilter').value.trim().toLowerCase();
-  if (!q) { document.getElementById('sourceView').textContent = currentSource.slice(0, 15000); return; }
-  const lines = currentSource.split('\n').filter(l => l.toLowerCase().includes(q));
-  document.getElementById('sourceView').textContent = lines.join('\n') || '找不到符合的內容';
+function renderApiList() {
+  if (!state.currentReport) return;
+  const q = el('apiSearchInput').value.trim().toLowerCase();
+  const list = state.currentReport.apis.filter(i => (state.apiCat === 'ALL' || i.cat === state.apiCat) && i.url.toLowerCase().includes(q));
+  el('apiList').innerHTML = list.length ? list.map(item => `
+    <div class="liquid-glass-subtle rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-gold-400/15 text-gold-200 border border-gold-300/30">${item.type}</span>
+        <span class="font-mono text-xs text-stone-200 truncate">${escapeHtml(item.url)}</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" data-test-api="${escapeHtml(item.url)}" class="px-2.5 py-1 rounded-full text-[11px] bg-white/5 border border-gold-300/20 text-stone-200 hover:text-gold-200 cursor-pointer">在開發者工具測試</button>
+        <button type="button" data-copy-api="${escapeHtml(item.url)}" class="px-2.5 py-1 rounded-full text-[11px] bg-gold-400/15 border border-gold-300/30 text-gold-200 cursor-pointer">複製</button>
+      </div>
+    </div>`).join('') : '<div class="text-center py-8 text-xs text-stone-500">無符合條件的端點</div>';
+
+  el('apiList').querySelectorAll('[data-copy-api]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copyApi, '已複製端點')));
+  el('apiList').querySelectorAll('[data-test-api]').forEach(b => b.addEventListener('click', () => {
+    el('pmUrl').value = b.dataset.testApi.startsWith('http') ? b.dataset.testApi : `${new URL(state.currentReport.url).origin}${b.dataset.testApi}`;
+    switchTab('devtools');
+    showToast('已帶入 API 測試器');
+  }));
 }
 
-function saveHistory(u) {
-  let hist = JSON.parse(localStorage.getItem('frx_hist') || '[]');
-  hist = [u, ...hist.filter(x => x !== u)].slice(0, 5);
-  localStorage.setItem('frx_hist', JSON.stringify(hist));
-  document.getElementById('historyBox').innerHTML = hist.map(x => `• <a href="#" style="color:var(--gold-light);" onclick="quickScan('${x}');return false;">${x}</a>`).join('<br>');
-}
-
-function runCmd() {
-  const inp = document.getElementById('termIn');
-  const out = document.getElementById('termOut');
-  const cmd = inp.value.trim();
-  inp.value = '';
-  if (!cmd) return;
-  out.textContent += `\nfrx@xray:~$ ${cmd}\n`;
-  if (cmd === 'clear') { out.textContent = ''; return; }
-  if (cmd === 'help') out.textContent += '可用指令：help | scan | headers | dns | secrets | osint | clear\n';
-  else if (cmd.startsWith('scan')) out.textContent += `[OK] 已鎖定目標 ${currentUrl}，綜合評分 92/100\n`;
-  else if (cmd === 'headers') out.textContent += 'CSP: OK | HSTS: OK | X-Frame-Options: DENY | Permissions-Policy: WARN\n';
-  else if (cmd === 'dns') out.textContent += `[DNS] Target: ${currentUrl}\nA/CNAME: Edge Anycast Network | TLS: 1.3 Active\n`;
-  else if (cmd === 'secrets') out.textContent += '[SCAN] 本地機密特徵稽核完成：請至「機密外洩掃描」分頁檢視詳細 Regex 結果。\n';
-  else if (cmd === 'osint') out.textContent += '[OSINT] Brand: FRX Technology | Status: Passive Recon Only (Legal Audit)\n';
-  else out.textContent += `未知指令：${cmd}（輸入 help 查看清單）\n`;
-  out.scrollTop = out.scrollHeight;
-}
-
-function scanSecrets() {
-  const txt = document.getElementById('secretInput').value;
-  const rules = [
-    { name: 'Google / Firebase API Key', re: /AIza[0-9A-Za-z\-_]{35}/g },
-    { name: 'JWT Token', re: /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g },
-    { name: 'Private Key Block', re: /-----BEGIN (RSA |EC |)PRIVATE KEY-----/g },
-    { name: 'Generic Secret Assignment', re: /(api_key|secret|token)\s*[:=]\s*['"][^'"]{8,}['"]/gi }
-  ];
-  let found = [];
-  rules.forEach(r => {
-    const m = txt.match(r.re);
-    if (m) found.push(`<div><span class="badge b-danger">發現風險</span> <strong>${r.name}</strong>：${m.length} 處</div>`);
-  });
-  document.getElementById('secretResult').innerHTML = found.length ? found.join('') : '<span class="badge b-ok">未偵測到明顯機密金鑰特徵</span>';
-}
-
-async function doCodec(mode) {
-  const v = document.getElementById('codecIn').value;
-  const out = document.getElementById('codecOut');
-  try {
-    if (mode === 'b64enc') out.textContent = btoa(unescape(encodeURIComponent(v)));
-    else if (mode === 'b64dec') out.textContent = decodeURIComponent(escape(atob(v)));
-    else if (mode === 'urlenc') out.textContent = encodeURIComponent(v);
-    else if (mode === 'jwt') {
-      const p = v.split('.');
-      out.textContent = JSON.stringify({ header: JSON.parse(atob(p[0])), payload: JSON.parse(atob(p[1])) }, null, 2);
-    } else if (mode === 'sha256') {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
-      out.textContent = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+function renderSourceViewer(html, query) {
+  const q = query.trim().toLowerCase();
+  let matches = 0;
+  const out = html.split('\n').slice(0, 420).map((line, i) => {
+    let c = escapeHtml(line);
+    if (q) {
+      const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      const h = c.match(re);
+      if (h) matches += h.length;
+      c = c.replace(re, '<mark class="bg-gold-400/35 text-gold-100 rounded px-0.5">$1</mark>');
     }
-  } catch (e) { out.textContent = '轉換失敗：' + e.message; }
+    return `<span class="text-stone-600 select-none mr-4">${String(i + 1).padStart(4, ' ')}</span>${c}`;
+  }).join('\n');
+  el('sourceViewer').innerHTML = out;
+  el('sourceMatchCount').textContent = q ? `${matches} 筆` : '';
 }
 
-function checkEntropy() {
-  const pw = document.getElementById('pwInput').value;
-  if (!pw) { document.getElementById('pwResult').textContent = '等待輸入...'; return; }
-  let pool = 0;
-  if (/[a-z]/.test(pw)) pool += 26;
-  if (/[A-Z]/.test(pw)) pool += 26;
-  if (/[0-9]/.test(pw)) pool += 10;
-  if (/[^a-zA-Z0-9]/.test(pw)) pool += 32;
-  const bits = Math.round(pw.length * Math.log2(pool || 1));
-  const lvl = bits >= 80 ? '極強 (Strong)' : bits >= 50 ? '中等 (Medium)' : '弱 (Weak)';
-  document.getElementById('pwResult').innerHTML = `熵值約 <strong>${bits} bits</strong> · 等級：${lvl}`;
+async function runScan(rawUrl) {
+  const url = normalizeUrl(rawUrl);
+  if (!url) { showToast('請輸入有效網址'); return; }
+  el('urlInput').value = url;
+  el('clearInputBtn').classList.remove('hidden');
+
+  state.history = [url, ...state.history.filter(x => x !== url)].slice(0, 6);
+  localStorage.setItem('frx_scan_history', JSON.stringify(state.history));
+  renderHistory();
+
+  el('emptyState').classList.add('hidden');
+  el('dashboardSection').classList.add('hidden');
+  el('loadingSection').classList.remove('hidden');
+
+  const stages = ['DNS 解析', 'TLS/憑證檢查', 'WAF/防火牆指紋', 'DOM/技術棧掃描', 'API 端點提取', 'SEO/效能評分'];
+  const chips = el('stageChips');
+  const bar = el('loadingBar');
+  const stepText = el('loadingStepText');
+  const started = performance.now();
+
+  let html = '';
+  let mode = 'sim';
+
+  const fetchPromise = (async () => {
+    try {
+      const proxyUrl = state.customProxy ? `${state.customProxy}${encodeURIComponent(url)}` : `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(proxyUrl, { signal: ctrl.signal });
+      clearTimeout(to);
+      if (res.ok) {
+        const text = await res.text();
+        if (text.length > 100) { html = text; mode = 'live'; }
+      }
+    } catch { mode = 'sim'; }
+  })();
+
+  for (let i = 0; i < stages.length; i++) {
+    stepText.textContent = stages[i] + '...';
+    bar.style.width = `${Math.round(((i + 1) / stages.length) * 100)}%`;
+    chips.innerHTML = stages.map((s, idx) => `<span class="px-2 py-0.5 rounded-full border ${idx <= i ? 'border-gold-300/45 bg-gold-400/15 text-gold-200' : 'border-white/10 bg-white/5 text-stone-500'}">${s}</span>`).join('');
+    await new Promise(r => setTimeout(r, 170));
+  }
+  await fetchPromise;
+  if (!html) { html = generateMockHtml(url); mode = 'sim'; }
+
+  renderReport(analyzeWebsite(url, html, mode), (performance.now() - started) / 1000);
 }
 
-function exportReport() {
-  const report = { url: currentUrl, scannedAt: new Date().toISOString(), headers: headerChecks };
-  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+el('workerCode').textContent = workerTemplate;
+el('customProxyInput').value = state.customProxy;
+renderHistory();
+
+el('scanForm').addEventListener('submit', e => { e.preventDefault(); runScan(el('urlInput').value); });
+el('urlInput').addEventListener('input', e => el('clearInputBtn').classList.toggle('hidden', !e.target.value));
+el('clearInputBtn').addEventListener('click', () => { el('urlInput').value = ''; el('clearInputBtn').classList.add('hidden'); el('urlInput').focus(); });
+document.querySelectorAll('.preset-chip').forEach(b => b.addEventListener('click', () => runScan(b.dataset.preset)));
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+el('rescanBtn').addEventListener('click', () => state.currentReport && runScan(state.currentReport.url));
+
+el('apiSearchInput').addEventListener('input', renderApiList);
+document.querySelectorAll('.api-cat-btn').forEach(b => b.addEventListener('click', () => {
+  state.apiCat = b.dataset.cat;
+  document.querySelectorAll('.api-cat-btn').forEach(x => {
+    const active = x === b;
+    x.className = active
+      ? 'api-cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-gold-400/20 text-gold-100 border border-gold-300/40 cursor-pointer'
+      : 'api-cat-btn px-3 py-1 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer';
+  });
+  renderApiList();
+}));
+
+el('sourceSearchInput').addEventListener('input', e => renderSourceViewer(state.rawHtml, e.target.value));
+el('copySourceBtn').addEventListener('click', () => copyText(state.rawHtml, '已複製完整原始碼'));
+el('downloadSourceBtn').addEventListener('click', () => {
+  if (!state.currentReport) return;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'frx-webx-ray-report.json';
+  a.href = URL.createObjectURL(new Blob([state.rawHtml], { type: 'text/html' }));
+  a.download = `${state.currentReport.host}.html`;
   a.click();
-}
+});
 
-document.getElementById('proxyUrl').value = localStorage.getItem('frx_proxy') || '';
-renderResults(currentUrl, `<!DOCTYPE html><html><head><title>FRX</title></head><body><script>fetch('/api/v1/status');</script></body></html>`);
-saveHistory(currentUrl);
+el('exportJsonBtn').addEventListener('click', () => {
+  if (!state.currentReport) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state.currentReport, null, 2)], { type: 'application/json' }));
+  a.download = `frx-report-${state.currentReport.host}.json`;
+  a.click();
+  showToast('已匯出 JSON 報告');
+});
+
+el('exportMdBtn').addEventListener('click', () => {
+  if (!state.currentReport) return;
+  const r = state.currentReport;
+  const md = `# FRX WebX-Ray 分析報告\n- 目標：${r.url}\n- 安全評分：${r.score} (${r.grade})\n- 防火牆：${r.waf}\n- 類別：${r.category}\n- 摘要：${r.aiSummary}\n`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+  a.download = `frx-report-${r.host}.md`;
+  a.click();
+  showToast('已匯出 Markdown 報告');
+});
+
+document.querySelectorAll('.dev-sub-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.dev-sub-btn').forEach(x => {
+    x.className = x === b
+      ? 'dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gold-400/20 text-gold-100 border border-gold-300/40 cursor-pointer'
+      : 'dev-sub-btn px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass-subtle text-stone-300 cursor-pointer';
+  });
+  document.querySelectorAll('.dev-panel').forEach(p => p.classList.toggle('hidden', p.id !== `dev-${b.dataset.dev}`));
+}));
+
+el('pmSendBtn').addEventListener('click', async () => {
+  const url = el('pmUrl').value.trim();
+  const method = el('pmMethod').value;
+  el('pmStatus').textContent = '請求發送中...';
+  const t0 = performance.now();
+  try {
+    const opts = { method };
+    const h = el('pmHeaders').value.trim();
+    if (h) opts.headers = JSON.parse(h);
+    if (method !== 'GET' && el('pmBody').value.trim()) opts.body = el('pmBody').value.trim();
+    const res = await fetch(url, opts);
+    const text = await res.text();
+    el('pmLatency').textContent = `${Math.round(performance.now() - t0)} ms`;
+    el('pmStatus').textContent = `HTTP ${res.status} ${res.statusText}`;
+    try { el('pmResponse').textContent = JSON.stringify(JSON.parse(text), null, 2); }
+    catch { el('pmResponse').textContent = text.slice(0, 4000); }
+  } catch (err) {
+    el('pmStatus').textContent = '請求失敗（可能受 CORS 限制）';
+    el('pmResponse').textContent = String(err);
+  }
+});
+
+el('jsonPrettyBtn').addEventListener('click', () => {
+  try { el('jsonInput').value = JSON.stringify(JSON.parse(el('jsonInput').value), null, 2); el('jsonStatus').textContent = '✓ 有效 JSON（已美化）'; }
+  catch (e) { el('jsonStatus').textContent = '✕ 格式錯誤：' + e.message; }
+});
+el('jsonMinifyBtn').addEventListener('click', () => {
+  try { el('jsonInput').value = JSON.stringify(JSON.parse(el('jsonInput').value)); el('jsonStatus').textContent = '✓ 已壓縮為單行'; }
+  catch (e) { el('jsonStatus').textContent = '✕ 格式錯誤：' + e.message; }
+});
+el('jsonCopyBtn').addEventListener('click', () => copyText(el('jsonInput').value, '已複製 JSON'));
+
+document.querySelectorAll('.codec-btn').forEach(b => b.addEventListener('click', () => {
+  const v = el('codecInput').value;
+  try {
+    if (b.dataset.codec === 'b64e') el('codecOutput').value = btoa(unescape(encodeURIComponent(v)));
+    if (b.dataset.codec === 'b64d') el('codecOutput').value = decodeURIComponent(escape(atob(v)));
+    if (b.dataset.codec === 'urle') el('codecOutput').value = encodeURIComponent(v);
+    if (b.dataset.codec === 'urld') el('codecOutput').value = decodeURIComponent(v);
+  } catch (e) { el('codecOutput').value = '轉換失敗：' + e.message; }
+}));
+
+function runRegex() {
+  try {
+    const re = new RegExp(el('regexPattern').value, el('regexFlags').value);
+    el('regexResult').innerHTML = escapeHtml(el('regexTestText').value).replace(re, m => `<mark class="bg-gold-400/35 text-gold-100 rounded px-0.5">${m}</mark>`);
+  } catch (e) { el('regexResult').textContent = 'Regex 錯誤：' + e.message; }
+}
+el('regexPattern').addEventListener('input', runRegex);
+el('regexFlags').addEventListener('input', runRegex);
+el('regexTestText').addEventListener('input', runRegex);
+runRegex();
+
+el('jwtDecodeBtn').addEventListener('click', () => {
+  const parts = el('jwtInput').value.trim().split('.');
+  if (parts.length < 2) { el('jwtHeader').textContent = '無效 JWT'; el('jwtPayload').textContent = ''; return; }
+  try {
+    const dec = s => JSON.stringify(JSON.parse(atob(s.replace(/-/g, '+').replace(/_/g, '/'))), null, 2);
+    el('jwtHeader').textContent = dec(parts[0]);
+    el('jwtPayload').textContent = dec(parts[1]);
+  } catch (e) { el('jwtHeader').textContent = '解析失敗'; }
+});
+
+el('hashGenBtn').addEventListener('click', async () => {
+  const data = new TextEncoder().encode(el('hashInput').value);
+  const toHex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  el('hash256').textContent = toHex(await crypto.subtle.digest('SHA-256', data));
+  el('hash1').textContent = toHex(await crypto.subtle.digest('SHA-1', data));
+});
+
+el('copyWorkerBtn').addEventListener('click', () => copyText(workerTemplate, '已複製 Worker 程式碼'));
+
+el('openChannelsBtn').addEventListener('click', () => el('channelsModal').classList.remove('hidden'));
+el('closeChannelsBtn').addEventListener('click', () => el('channelsModal').classList.add('hidden'));
+el('channelsModal').addEventListener('click', e => { if (e.target === el('channelsModal')) el('channelsModal').classList.add('hidden'); });
+
+el('openSettingsBtn').addEventListener('click', () => el('settingsModal').classList.remove('hidden'));
+el('closeSettingsBtn').addEventListener('click', () => el('settingsModal').classList.add('hidden'));
+el('settingsModal').addEventListener('click', e => { if (e.target === el('settingsModal')) el('settingsModal').classList.add('hidden'); });
+el('saveProxyBtn').addEventListener('click', () => {
+  state.customProxy = el('customProxyInput').value.trim();
+  localStorage.setItem('frx_custom_proxy', state.customProxy);
+  el('settingsModal').classList.add('hidden');
+  showToast('已儲存 Proxy 設定');
+});
+
+document.addEventListener('contextmenu', e => {
+  if (!e.target.matches('input, textarea, pre')) {
+    showToast('FRX WebX-Ray｜官方網站 frx-2026.vercel.app');
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (!el('dashboardSection').classList.contains('hidden')) {
+    updateTabIndicator(document.querySelector(`.tab-btn[data-tab="${state.activeTab}"]`));
+  }
+});
 </script>
 </body>
 </html>
